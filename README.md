@@ -5,9 +5,10 @@ Pure PHP CommonMark-like Markdown renderer for the MonKeysLegion framework.
 ## Features
 
 - **No external dependencies** — pure PHP implementation
-- **CommonMark-compatible** — headers, emphasis, code, lists, links, images
-- **Extensions** — strikethrough, task lists, tables
-- **XSS-safe** — all code blocks are HTML-escaped
+- **CommonMark** — passes 543 of the 588 official examples outside the raw HTML sections; most of the rest differ on purpose
+- **GitHub additions** — strikethrough, task lists, tables, bare links
+- **Containers** — `:::note`, `:::tip`, `:::warning`, `:::danger`, `:::tabs`, and your own
+- **Safe by default** — raw HTML is escaped; links allow only `http`, `https`, `mailto` and relative addresses
 - **Blade integration** — use `@markdown($content)` in templates
 - **Fast** — single-pass block parser + inline parser
 
@@ -50,6 +51,26 @@ This is **bold** and *italic*.
 
 echo $html;
 ```
+
+## Headings and your own containers
+
+```php
+$renderer = new MarkdownRenderer(
+    containers: ['install' => fn (string $html, string $title): string => '<div class="install">' . $html . '</div>'],
+    headingIds: true,
+);
+$document = $renderer->document($markdown);
+
+$document->html;
+$document->headings; // [['level' => 2, 'id' => 'set-up', 'text' => 'Set up'], ...]
+```
+
+Escape `$title` before you print it: it is the author's text.
+
+## Changed in 1.0.2
+
+- Raw HTML in the source is now shown as text. Before, it reached the page.
+- Links and images with other schemes, such as `javascript:`, keep their text and lose the address.
 
 ## In Templates
 
